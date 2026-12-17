@@ -81,3 +81,16 @@ func Matrix(variants ...Scenario) []Case {
 	}
 	return out
 }
+
+// NoContentCases returns s under no_content for both schema versions.
+func NoContentCases(s Scenario) []Case {
+	return []Case{
+		{Scenario: s, Capture: noContent, SchemaVersion: otelSemconv136},
+		{Scenario: s, Capture: noContent, SchemaVersion: otelSemconv144},
+	}
+}
+
+// NoContent144Case returns s under no_content and otel_semconv_1_44.
+func NoContent144Case(s Scenario) Case {
+	return Case{Scenario: s, Capture: noContent, SchemaVersion: otelSemconv144}
+}

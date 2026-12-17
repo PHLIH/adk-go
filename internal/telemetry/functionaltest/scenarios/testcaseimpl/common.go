@@ -27,6 +27,7 @@ import (
 	"google.golang.org/adk/v2/internal/telemetry/functionaltest/scenarios/testcasedata"
 	"google.golang.org/adk/v2/internal/telemetry/functionaltest/scenarios/testcasedata/delegation"
 	"google.golang.org/adk/v2/internal/telemetry/functionaltest/scenarios/testcasedata/dynamicworkflow"
+	skilldata "google.golang.org/adk/v2/internal/telemetry/functionaltest/scenarios/testcasedata/skill"
 	"google.golang.org/adk/v2/internal/telemetry/functionaltest/scenarios/testcasedata/streaming"
 	"google.golang.org/adk/v2/internal/telemetry/functionaltest/scenarios/testcasedata/toolcall"
 	"google.golang.org/adk/v2/runner"
@@ -117,7 +118,7 @@ func textUsage(prompt, cached, candidates, thoughts int32) *genai.GenerateConten
 
 // Cases returns every case of every scenario build knows.
 func Cases() []testcasedata.Case {
-	return slices.Concat(toolcall.Matrix(), streaming.Matrix(), delegation.Matrix(), dynamicworkflow.Matrix())
+	return slices.Concat(toolcall.Matrix(), streaming.Matrix(), delegation.Matrix(), dynamicworkflow.Matrix(), skilldata.Matrix())
 }
 
 // build returns the root agent s runs, and the config to run it with.
@@ -132,6 +133,8 @@ func build(t *testing.T, s testcasedata.Scenario) (agent.Agent, agent.RunConfig)
 		return newDelegation(t), agent.RunConfig{}
 	case dynamicworkflow.Scenario:
 		return newDynamicWorkflow(t, s), agent.RunConfig{}
+	case skilldata.Scenario:
+		return newSkillScenario(t, s), agent.RunConfig{}
 	}
 	t.Fatalf("no scaffolding for scenario %T", s)
 	return nil, agent.RunConfig{}
