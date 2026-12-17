@@ -64,11 +64,12 @@ func TestSkillLoadTracking(t *testing.T) {
 		t.Errorf("after TrackSkillLoad mismatch (-want +got):\n%s", diff)
 	}
 
-	// Empty canonical name keeps the initially tracked name.
+	// Empty canonical name keeps the initially tracked name and marks confirmed.
 	s.ConfirmSkillLoad("", "Formats weather.")
 	want := Skill{
 		Kind:        SkillKindLoad,
 		Name:        "alias",
+		Confirmed:   true,
 		Description: "Formats weather.",
 	}
 	if diff := cmp.Diff(want, s.Skill()); diff != "" {
@@ -80,6 +81,7 @@ func TestSkillLoadTracking(t *testing.T) {
 	want = Skill{
 		Kind:        SkillKindLoad,
 		Name:        "canonical",
+		Confirmed:   true,
 		Description: "Updated.",
 	}
 	if diff := cmp.Diff(want, s.Skill()); diff != "" {

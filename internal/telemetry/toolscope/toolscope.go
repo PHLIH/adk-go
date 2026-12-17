@@ -39,6 +39,7 @@ const (
 type Skill struct {
 	Kind         SkillKind
 	Name         string
+	Confirmed    bool
 	ResourcePath string
 	Description  string
 }
@@ -92,7 +93,8 @@ func (s *Scope) TrackSkillLoad(skillName string) {
 }
 
 // ConfirmSkillLoad records resolved metadata after the skill is loaded from its
-// source. It is a no-op unless s is tracking a skill load.
+// source and marks it confirmed so metrics record the real skill name rather
+// than "<hallucinated>". It is a no-op unless s is tracking a skill load.
 func (s *Scope) ConfirmSkillLoad(name, description string) {
 	if s == nil {
 		return
@@ -102,6 +104,7 @@ func (s *Scope) ConfirmSkillLoad(name, description string) {
 		if name != "" {
 			s.skill.Name = name
 		}
+		s.skill.Confirmed = true
 		s.skill.Description = description
 	}
 	s.mu.Unlock()

@@ -319,10 +319,12 @@ func (s *ExecuteToolSpan) RecordError(err error) {
 }
 
 // End applies any attached skill span telemetry, ends the span, counts the
-// tool call against the enclosing agent and workflow scopes, and records
-// gen_ai.execute_tool.duration.
+// tool call (and any skill load) against the enclosing agent and workflow
+// scopes, and records gen_ai.execute_tool.duration and
+// adk.experimental.skill.loads.
 func (s *ExecuteToolSpan) End(options ...trace.SpanEndOption) {
-	applySkillSpanTelemetry(s.timed.span, s.toolName, s.scope.Skill())
+	sk := s.scope.Skill()
+	applySkillSpanTelemetry(s.timed.span, s.toolName, sk)
 	if d, err, ok := s.timed.end(options...); ok {
 		metrics.CountToolCall(s.timed.ctx)
 		metrics.RecordExecuteToolDuration(s.timed.ctx, metrics.ExecuteToolParams{
@@ -332,6 +334,10 @@ func (s *ExecuteToolSpan) End(options ...trace.SpanEndOption) {
 			Duration:  d,
 			Err:       err,
 		})
+		if sk.Kind == toolscope.SkillKindLoad {
+			metrics.CountSkillLoad(s.timed.ctx)
+			metrics.RecordSkillLoad(s.timed.ctx, s.agentName, sk.Name, sk.Confirmed, err)
+		}
 	}
 }
 
